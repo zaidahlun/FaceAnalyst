@@ -50,8 +50,18 @@ fileInput.addEventListener('change', e => {
 });
 
 function handleFile(file) {
-  if (!file.type.startsWith('image/')) { alert('Harap pilih file gambar.'); return; }
-  if (file.size > 10 * 1024 * 1024)   { alert('Ukuran maksimal 10MB.'); return; }
+  if (!file.type.startsWith('image/')) {
+    showNotice({ type:'error', icon:'!', title:'Format Tidak Didukung',
+      message:'Harap pilih file gambar (JPG/PNG).',
+      actions:[{ label:'Mengerti', primary:true, onClick: hideNotice }]});
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    showNotice({ type:'error', icon:'!', title:'Ukuran Terlalu Besar',
+      message:'Ukuran foto maksimal <b>10MB</b>. Silakan kompres atau pilih foto lain.',
+      actions:[{ label:'Mengerti', primary:true, onClick: hideNotice }]});
+    return;
+  }
   uploadStatus.textContent = 'Membaca foto...';
   const reader = new FileReader();
   reader.onload = e => {
@@ -87,38 +97,49 @@ async function runAnalysis() {
 
     setStep('Mendeteksi wajah...');
     const img = await faceapi.fetchImage(state.imageDataURL);
+    state.img = img;
 
-    const detection = await faceapi
-      .detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.4 }))
+    const detections = await faceapi
+      .detectAllFaces(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.4 }))
       .withFaceLandmarks()
       .withAgeAndGender()
       .withFaceExpressions();
 
-    if (!detection) {
-      alert('Wajah tidak terdeteksi. Coba foto lain dengan pencahayaan & sudut yang lebih baik.');
-      showStep('upload');
-      uploadStatus.textContent = '';
+    if (!detections || detections.length === 0) {
+      showNoFaceNotice();
       return;
     }
 
-    state.detection = detection;
-    state.img = img;
-
-    // ---- Gender validation ----
-    // face-api returns 'male' | 'female' with a probability 0..1
-    const detectedGender = detection.gender;
-    const prob = detection.genderProbability ?? 0;
-    if (detectedGender !== state.gender && prob >= 0.6) {
-      showGenderModal(state.gender, detectedGender, prob);
-      return; // wait for user decision
+    if (detections.length > 1) {
+      showFacePicker(detections, img);
+      return;
     }
 
-    await finalizeReport();
+    proceedWithDetection(detections[0]);
   } catch (err) {
     console.error(err);
-    alert('Terjadi kesalahan saat analisis: ' + err.message);
+    showNotice({
+      type: 'error',
+      icon: '✕',
+      title: 'Terjadi Kesalahan',
+      message: err.message || 'Gagal memproses foto. Silakan coba lagi.',
+      actions: [{ label: 'Tutup', primary: true, onClick: hideNotice }],
+    });
     showStep('upload');
   }
+}
+
+function proceedWithDetection(detection) {
+  state.detection = detection;
+
+  // ---- Gender validation ----
+  const detectedGender = detection.gender;
+  const prob = detection.genderProbability ?? 0;
+  if (detectedGender !== state.gender && prob >= 0.6) {
+    showGenderModal(state.gender, detectedGender, prob);
+    return;
+  }
+  finalizeReport();
 }
 
 async function finalizeReport() {
@@ -129,6 +150,120 @@ async function finalizeReport() {
   await renderReport(scores, state.detection, state.img);
   showStep('report');
 }
+
+// ---------- Generic notice modal (replaces alert) ----------
+function showNotice({ type='info', icon='ℹ', title, message, actions=[] }) {
+  const modal = document.getElementById('notice-modal');
+  const card  = document.getElementById('notice-card');
+  const iconEl = document.getElementById('notice-icon');
+
+  const palette = {
+    info:    { color:'rgba(96,165,250,1)',  bg:'rgba(96,165,250,0.15)' },
+    warn:    { color:'rgba(251,191,36,1)',  bg:'rgba(251,191,36,0.15)' },
+    error:   { color:'rgba(248,113,113,1)', bg:'rgba(248,113,113,0.15)' },
+    success: { color:'rgba(52,211,153,1)',  bg:'rgba(52,211,153,0.15)' },
+  }[type] || { color:'rgba(212,180,131,1)', bg:'rgba(212,180,131,0.15)' };
+
+  card.style.borderColor = palette.color.replace('1)', '0.4)');
+  iconEl.style.background = palette.bg;
+  iconEl.style.border = `1px solid ${palette.color.replace('1)', '0.4)')}`;
+  iconEl.style.color = palette.color;
+  iconEl.textContent = icon;
+
+  document.getElementById('notice-title').textContent = title;
+  document.getElementById('notice-message').innerHTML = message;
+
+  const actionsEl = document.getElementById('notice-actions');
+  actionsEl.innerHTML = '';
+  actions.forEach(a => {
+    const btn = document.createElement('button');
+    btn.className = a.primary ? 'btn-primary w-full' : 'btn-secondary w-full justify-center';
+    btn.textContent = a.label;
+    btn.addEventListener('click', () => { hideNotice(); a.onClick && a.onClick(); });
+    actionsEl.appendChild(btn);
+  });
+
+  modal.classList.remove('hidden');
+}
+function hideNotice() { document.getElementById('notice-modal').classList.add('hidden'); }
+
+function showNoFaceNotice() {
+  showNotice({
+    type: 'warn', icon: '😕',
+    title: 'Wajah Tidak Terdeteksi',
+    message: 'Kami tidak dapat menemukan wajah pada foto ini.<br/><span class="text-xs text-neutral-400">Tips: pakai foto menghadap depan, pencahayaan cukup, dan wajah tidak tertutup.</span>',
+    actions: [{
+      label: 'Coba Foto Lain', primary: true,
+      onClick: () => {
+        document.getElementById('file-input').value = '';
+        uploadStatus.textContent = '';
+        showStep('upload');
+      }
+    }],
+  });
+}
+
+// ---------- Multi-face picker ----------
+function showFacePicker(detections, img) {
+  const modal = document.getElementById('face-picker-modal');
+  document.getElementById('fp-count').textContent =
+    `Foto ini memiliki ${detections.length} wajah. Pilih wajah yang ingin dianalisis.`;
+
+  const grid = document.getElementById('fp-grid');
+  grid.innerHTML = '';
+
+  // Sort by box area desc — biggest first (likely main subject)
+  const ordered = detections
+    .map((d, i) => ({ d, i }))
+    .sort((a, b) => b.d.detection.box.area - a.d.detection.box.area);
+
+  ordered.forEach(({ d }, idx) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'face-thumb';
+    const canvas = document.createElement('canvas');
+    const size = 180;
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext('2d');
+
+    const box = d.detection.box;
+    const pad = box.width * 0.4;
+    let sx = Math.max(0, box.x - pad);
+    let sy = Math.max(0, box.y - pad);
+    let sw = Math.min(img.width  - sx, box.width  + pad*2);
+    let sh = Math.min(img.height - sy, box.height + pad*2);
+    const s = Math.max(sw, sh);
+    ctx.drawImage(img, sx, sy, s, s, 0, 0, size, size);
+
+    wrap.appendChild(canvas);
+
+    const badge = document.createElement('div');
+    badge.className = 'badge';
+    badge.textContent = idx === 0 ? '★ Utama' : `Wajah ${idx+1}`;
+    wrap.appendChild(badge);
+
+    const cta = document.createElement('div');
+    cta.className = 'pick-cta';
+    cta.textContent = 'PILIH →';
+    wrap.appendChild(cta);
+
+    wrap.addEventListener('click', () => {
+      hideFacePicker();
+      showStep('loading');
+      proceedWithDetection(d);
+    });
+    grid.appendChild(wrap);
+  });
+
+  modal.classList.remove('hidden');
+}
+function hideFacePicker() { document.getElementById('face-picker-modal').classList.add('hidden'); }
+
+document.getElementById('fp-cancel').addEventListener('click', () => {
+  hideFacePicker();
+  document.getElementById('file-input').value = '';
+  uploadStatus.textContent = '';
+  showStep('upload');
+});
 
 // ---------- Gender mismatch modal ----------
 const genderLabel = g => g === 'male' ? 'Laki-laki' : 'Perempuan';
@@ -542,7 +677,10 @@ document.getElementById('download-pdf').addEventListener('click', async () => {
     const name = `Laporan-Analisis-Wajah-${new Date().toISOString().slice(0,10)}.pdf`;
     pdf.save(name);
   } catch (e) {
-    console.error(e); alert('Gagal membuat PDF: ' + e.message);
+    console.error(e);
+    showNotice({ type:'error', icon:'!', title:'Gagal Membuat PDF',
+      message: e.message || 'Terjadi kesalahan saat membuat file PDF.',
+      actions:[{ label:'Tutup', primary:true, onClick: hideNotice }]});
   } finally {
     btn.innerHTML = orig; btn.disabled = false;
   }

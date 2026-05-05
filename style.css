@@ -163,6 +163,37 @@ body { font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; overflow-
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
+/* ===== Face picker thumbnails ===== */
+.face-thumb {
+  position: relative; cursor: pointer;
+  border-radius: 14px; overflow: hidden;
+  border: 2px solid rgba(255,255,255,0.1);
+  transition: all .2s ease;
+  aspect-ratio: 1; background: #111;
+}
+.face-thumb:hover {
+  border-color: var(--accent);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px -16px rgba(212,180,131,0.7);
+}
+.face-thumb canvas { width: 100%; height: 100%; object-fit: cover; display:block; }
+.face-thumb .badge {
+  position: absolute; top: 8px; left: 8px;
+  background: rgba(0,0,0,0.7); color: #fff;
+  font-size: 11px; font-weight: 700;
+  padding: 3px 8px; border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+.face-thumb .pick-cta {
+  position:absolute; inset:0;
+  background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.85));
+  display:flex; align-items:flex-end; justify-content:center;
+  padding-bottom: 10px; opacity: 0; transition: opacity .2s;
+  font-size: 12px; font-weight: 700; color: var(--accent-2);
+  letter-spacing: 0.05em;
+}
+.face-thumb:hover .pick-cta { opacity: 1; }
+
 /* ===== Footer credit ===== */
 .credit-card {
   background: linear-gradient(135deg, rgba(212,180,131,0.08), rgba(255,255,255,0.02));
