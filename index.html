@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Analisis Wajah · Objektif · Data-Driven</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body class="min-h-screen font-sans">
+
+<div class="bg-aurora"></div>
+<div class="bg-grid"></div>
+
+<!-- HEADER -->
+<header class="max-w-6xl mx-auto px-6 py-8 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+    <div class="brand-mark w-11 h-11 rounded-2xl grid place-items-center font-extrabold">FA</div>
+    <div>
+      <h1 class="text-lg font-bold tracking-tight">Face Analyst</h1>
+      <p class="text-[10px] text-neutral-400 uppercase tracking-[0.25em]">Objektif · Data-Driven · Jujur</p>
+    </div>
+  </div>
+  <a href="#disclaimer" class="text-xs text-neutral-400 hover:text-white transition">Disclaimer</a>
+</header>
+
+<main class="max-w-6xl mx-auto px-6 pb-20">
+
+  <!-- STEP 1: GENDER -->
+  <section id="step-gender" class="step">
+    <div class="text-center mb-12">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass mb-6">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-[11px] tracking-[0.25em] text-neutral-300">AI POWERED · 100% PRIVATE</span>
+      </div>
+      <h2 class="font-display text-5xl md:text-6xl font-extrabold tracking-tight mb-4 leading-[1.05]">
+        Analisis <span class="gradient-text">Kecantikan</span><br/>&amp; <span class="gradient-text">Ketampanan</span> Wajah
+      </h2>
+      <p class="text-neutral-400 max-w-xl mx-auto text-base">Laporan terstruktur tentang simetri, proporsi, dan fitur wajah Anda — lengkap dengan rekomendasi grooming &amp; style.</p>
+      <p class="text-xs tracking-[0.3em] text-neutral-500 mt-8">— LANGKAH 1 DARI 3 · PILIH GENDER —</p>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+      <button data-gender="male" class="gender-card glass glass-hover p-8 text-left">
+        <div class="glow"></div>
+        <div class="icon-bubble mb-5">♂</div>
+        <h3 class="text-2xl font-bold mb-2">Laki-laki</h3>
+        <p class="text-sm text-neutral-400">Analisis ketampanan, jawline, dan grooming pria.</p>
+        <div class="mt-6 text-sm font-semibold gradient-text">Mulai Analisis →</div>
+      </button>
+      <button data-gender="female" class="gender-card glass glass-hover p-8 text-left">
+        <div class="glow"></div>
+        <div class="icon-bubble mb-5">♀</div>
+        <h3 class="text-2xl font-bold mb-2">Perempuan</h3>
+        <p class="text-sm text-neutral-400">Analisis kecantikan, proporsi, dan rekomendasi style wanita.</p>
+        <div class="mt-6 text-sm font-semibold gradient-text">Mulai Analisis →</div>
+      </button>
+    </div>
+
+    <!-- features strip -->
+    <div class="grid md:grid-cols-3 gap-4 mt-10 max-w-3xl mx-auto">
+      <div class="glass rounded-2xl p-5 text-center">
+        <div class="text-2xl mb-2">🔒</div>
+        <p class="text-sm font-semibold">100% Private</p>
+        <p class="text-xs text-neutral-400 mt-1">Diproses di browser</p>
+      </div>
+      <div class="glass rounded-2xl p-5 text-center">
+        <div class="text-2xl mb-2">⚡</div>
+        <p class="text-sm font-semibold">Instant</p>
+        <p class="text-xs text-neutral-400 mt-1">Hasil dalam detik</p>
+      </div>
+      <div class="glass rounded-2xl p-5 text-center">
+        <div class="text-2xl mb-2">📄</div>
+        <p class="text-sm font-semibold">PDF Export</p>
+        <p class="text-xs text-neutral-400 mt-1">Download laporan</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2: UPLOAD -->
+  <section id="step-upload" class="step hidden">
+    <div class="text-center mb-10">
+      <p class="text-xs tracking-[0.3em] text-neutral-500 mb-3">— LANGKAH 2 DARI 3 —</p>
+      <h2 class="font-display text-4xl md:text-5xl font-extrabold tracking-tight mb-3">Upload <span class="gradient-text">Foto Wajah</span></h2>
+      <p class="text-neutral-400 max-w-xl mx-auto">Gunakan foto jelas, menghadap depan, dan pencahayaan baik. Foto hanya diproses di perangkat Anda.</p>
+    </div>
+
+    <div class="max-w-xl mx-auto">
+      <label for="file-input" id="drop-zone" class="block cursor-pointer text-center">
+        <div class="upload-icon">📷</div>
+        <p class="font-semibold mb-1 text-lg">Klik untuk pilih foto</p>
+        <p class="text-sm text-neutral-400">atau tarik &amp; lepas di sini · JPG/PNG · maks 10MB</p>
+      </label>
+      <input id="file-input" type="file" accept="image/*" class="hidden" />
+
+      <div class="flex justify-between items-center mt-6">
+        <button id="back-to-gender" class="btn-secondary">
+          <span class="arrow">←</span> Kembali
+        </button>
+        <span id="upload-status" class="text-sm text-neutral-400"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: LOADING -->
+  <section id="step-loading" class="step hidden">
+    <div class="text-center py-20">
+      <div class="spinner-modern mx-auto mb-8"></div>
+      <h2 class="font-display text-3xl md:text-4xl font-extrabold mb-3">Menganalisis <span class="gradient-text">wajah</span>...</h2>
+      <p id="loading-step" class="text-neutral-400">Memuat model AI...</p>
+    </div>
+  </section>
+
+  <!-- GENDER MISMATCH MODAL -->
+  <div id="gender-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(0,0,0,0.7); backdrop-filter: blur(8px);">
+    <div class="glass rounded-2xl max-w-md w-full p-8 text-center" style="border-color: rgba(251,191,36,0.4);">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full grid place-items-center text-3xl" style="background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.4);">⚠</div>
+      <h3 class="font-display text-2xl font-extrabold mb-2">Gender Tidak Cocok</h3>
+      <p class="text-sm text-neutral-300 mb-1">Anda memilih <b id="gm-chosen" class="text-white">—</b>, tetapi foto terdeteksi sebagai <b id="gm-detected" class="gradient-text">—</b>.</p>
+      <p class="text-xs text-neutral-400 mb-6">Gunakan foto yang sesuai untuk hasil analisis paling akurat.</p>
+      <div class="flex flex-col gap-2">
+        <button id="gm-use-detected" class="btn-primary w-full">Gunakan <span id="gm-detected-label"></span> (Rekomendasi)</button>
+        <button id="gm-keep-chosen"  class="glass glass-hover rounded-xl py-3 text-sm font-semibold">Tetap lanjutkan dengan pilihan awal</button>
+        <button id="gm-reupload" class="btn-secondary justify-center mt-1" style="padding: 10px 16px; font-size: 0.8rem;">Upload foto lain</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: REPORT -->
+  <section id="step-report" class="step hidden">
+
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <button id="restart" class="btn-secondary">
+        <span class="arrow">↻</span> Analisis Baru
+      </button>
+      <button id="download-pdf" class="btn-primary flex items-center gap-2">
+        <span>⬇</span> Download Laporan PDF
+      </button>
+    </div>
+
+    <!-- REPORT CARD (rendered to PDF — kept light for print) -->
+    <article id="report-card" class="bg-white text-neutral-900 rounded-2xl border border-neutral-200 p-8 md:p-10 shadow-2xl">
+
+      <!-- Header -->
+      <div class="flex flex-wrap justify-between gap-6 pb-6 border-b border-neutral-200">
+        <div>
+          <h1 class="font-display text-3xl md:text-4xl font-extrabold leading-tight">LAPORAN ANALISIS<br/><span id="report-title">KECANTIKAN WAJAH</span></h1>
+          <p class="text-[10px] tracking-[0.3em] text-neutral-500 mt-2">OBJEKTIF · DATA-DRIVEN · MINIMAL · HONEST</p>
+        </div>
+        <div class="text-sm bg-neutral-50 rounded-xl p-4 min-w-[260px]">
+          <div class="flex justify-between py-1"><span class="text-neutral-500">Tanggal Analisis</span><span id="r-date" class="font-medium"></span></div>
+          <div class="flex justify-between py-1"><span class="text-neutral-500">Sumber Foto</span><span class="font-medium">Foto Referensi</span></div>
+          <div class="flex justify-between py-1"><span class="text-neutral-500">Usia Perkiraan</span><span id="r-age" class="font-medium">—</span></div>
+          <div class="flex justify-between py-1"><span class="text-neutral-500">Jenis Kelamin</span><span id="r-gender" class="font-medium">—</span></div>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="grid md:grid-cols-[280px_1fr] gap-6 mt-6">
+
+        <!-- Left: photo + sketch -->
+        <div class="space-y-4">
+          <div class="border border-neutral-200 rounded-xl overflow-hidden aspect-square bg-neutral-50">
+            <img id="r-photo" alt="Foto" class="w-full h-full object-cover" />
+          </div>
+          <div class="border border-neutral-200 rounded-xl p-2 bg-neutral-50">
+            <p class="text-[10px] tracking-[0.2em] text-neutral-500 px-2 pt-1 pb-2">SKETSA KONTUR WAJAH</p>
+            <canvas id="r-sketch" class="w-full aspect-square bg-white rounded"></canvas>
+          </div>
+        </div>
+
+        <!-- Right: scores -->
+        <div class="border border-neutral-200 rounded-xl p-6">
+          <h3 class="text-xs tracking-[0.2em] text-neutral-500 mb-5">ANALISIS STRUKTUR &amp; PROPORSI</h3>
+          <div id="scores-list" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- Overall -->
+      <div class="grid md:grid-cols-[220px_1fr_1fr] gap-4 mt-6">
+        <div class="border border-neutral-200 rounded-xl p-5">
+          <p class="text-xs tracking-[0.2em] text-neutral-500 mb-2">SKOR KESELURUHAN</p>
+          <div class="flex items-baseline gap-1">
+            <span id="r-overall" class="font-display text-5xl font-extrabold">0.0</span>
+            <span class="text-neutral-500 text-sm">/10</span>
+          </div>
+          <p class="text-[10px] tracking-[0.2em] text-neutral-500 mt-4">KATEGORI</p>
+          <p id="r-category" class="text-sm font-semibold italic">—</p>
+        </div>
+        <div class="border border-neutral-200 rounded-xl p-5">
+          <p class="text-xs tracking-[0.2em] text-neutral-500 mb-3">KEKUATAN UTAMA</p>
+          <ul id="r-strengths" class="space-y-2 text-sm"></ul>
+        </div>
+        <div class="border border-neutral-200 rounded-xl p-5">
+          <p class="text-xs tracking-[0.2em] text-neutral-500 mb-3">AREA UNTUK PENINGKATAN</p>
+          <ul id="r-improvements" class="space-y-2 text-sm"></ul>
+        </div>
+      </div>
+
+      <!-- Grooming -->
+      <div class="border border-neutral-200 rounded-xl p-5 mt-6">
+        <p class="text-xs tracking-[0.2em] text-neutral-500 mb-4">REKOMENDASI GROOMING &amp; STYLE</p>
+        <div id="r-grooming" class="grid md:grid-cols-5 gap-5 text-sm"></div>
+      </div>
+
+      <!-- Clothing + conclusion -->
+      <div class="grid md:grid-cols-2 gap-4 mt-6">
+        <div class="border border-neutral-200 rounded-xl p-5">
+          <p class="text-xs tracking-[0.2em] text-neutral-500 mb-3">👕 GAYA BERPAKAIAN</p>
+          <ul id="r-clothing" class="space-y-1 text-sm list-disc pl-4"></ul>
+        </div>
+        <div class="border border-neutral-200 rounded-xl p-5">
+          <p class="text-xs tracking-[0.2em] text-neutral-500 mb-3">KESIMPULAN</p>
+          <p id="r-conclusion" class="text-sm leading-relaxed text-neutral-700"></p>
+        </div>
+      </div>
+
+      <p class="text-[10px] text-neutral-400 text-center mt-6">Catatan: Laporan ini bersifat hiburan dan berbasis pengukuran geometris otomatis. Kecantikan sejati bersifat subjektif.</p>
+
+      <div class="mt-4 pt-4 border-t border-neutral-200 flex justify-between items-center text-[10px] text-neutral-500">
+        <span>FACE ANALYST · v1.0</span>
+        <span>Generated by <b class="text-neutral-700">Zeydnitsu</b></span>
+      </div>
+    </article>
+  </section>
+
+  <!-- DISCLAIMER -->
+  <section id="disclaimer" class="mt-16 text-center text-xs text-neutral-400 max-w-2xl mx-auto">
+    <p>⚠ Analisis bersifat <b class="text-neutral-200">hiburan/entertainment</b> berdasarkan pengukuran geometris wajah. Bukan penilaian nilai diri. Foto Anda diproses sepenuhnya di browser dan tidak dikirim ke server manapun.</p>
+  </section>
+
+  <!-- CREDIT FOOTER -->
+  <footer class="mt-12 mb-6 text-center">
+    <div class="credit-card">
+      <span>Crafted</span>
+      <span>by</span>
+      <span class="name">Zeydnitsu</span>
+    </div>
+    <p class="mt-4 text-[11px] text-neutral-500 tracking-widest">© 2025 FACE ANALYST · ALL RIGHTS RESERVED</p>
+  </footer>
+
+</main>
+
+<!-- Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
